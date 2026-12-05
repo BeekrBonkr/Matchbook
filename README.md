@@ -6,13 +6,7 @@
 
 </div>
 
-**Persistent match history for [MBedwars](https://www.spigotmc.org/resources/mbedwars.82729/).** Every BedWars round your server plays is recorded and kept: who played, what they did, and exactly what happened, minute by minute. Browse it in-game, export it to CSV, or put the live match code on your scoreboard.
-
-[![Paper 1.21+](https://img.shields.io/badge/Paper-1.21%2B-blue)](https://papermc.io/)
-[![MBedwars 5.x](https://img.shields.io/badge/MBedwars-5.x-orange)](https://www.spigotmc.org/resources/mbedwars.82729/)
-[![Java 21](https://img.shields.io/badge/Java-21-red)](https://adoptium.net/)
-[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-green)](LICENSE)
-[![Releases](https://img.shields.io/badge/Download-Releases-brightgreen)](https://github.com/BeekrBonkr/Matchbook-Releases/releases)
+A Paper 1.21+ plugin that keeps persistent match history for [MBedwars](https://www.spigotmc.org/resources/mbedwars.82729/). Every BedWars round your server plays is recorded and kept: who played, what they did, and exactly what happened, minute by minute. Browse it in-game, export it to CSV, or put the live match code on your scoreboard.
 
 <!-- Screenshots of the match list / details / event log GUIs go here -->
 
@@ -24,7 +18,7 @@
 
 Nothing needs configuring to get going: matches are saved to flat YAML files out of the box. When you're ready for more, see [Configuration](#configuration), or [MySQL Setup](#mysql-setup) if you want one shared history across a whole network.
 
-## Contents
+## Table of contents
 
 **Getting started:** [Requirements](#requirements) · [Installation](#installation) · [Commands](#commands) · [Permissions](#permissions)
 
@@ -33,8 +27,6 @@ Nothing needs configuring to get going: matches are saved to flat YAML files out
 **Setting it up:** [Configuration](#configuration) · [MySQL Setup](#mysql-setup) · [Multi-Server / Proxy Networks](#multi-server--proxy-networks) · [Storage Layout](#storage-layout-yaml-mode)
 
 **Help & reference:** [Troubleshooting](#troubleshooting) · [Known Limitations](#known-limitations) · [Building from Source](#building-from-source) · [Architecture & Internals](docs/ARCHITECTURE.md) · [Changelog](CHANGELOG.md) · [Contributing](#contributing) · [License](#license) · [Support](#support)
-
----
 
 ## Features
 
@@ -56,8 +48,6 @@ Nothing needs configuring to get going: matches are saved to flat YAML files out
 
 **Quality-of-life.** Per-player display timezones (`/mb timezone`), `%matchbook_matchcode%` for scoreboards and holograms, automatic config upgrades that keep your settings and comments, and update alerts when a new build ships.
 
----
-
 ## Requirements
 
 | Dependency | Version | Required |
@@ -69,8 +59,6 @@ Nothing needs configuring to get going: matches are saved to flat YAML files out
 
 Java 21 is required (Paper 1.21 already needs it). The MySQL driver and connection pool are bundled inside the jar, nothing extra to install.
 
----
-
 ## Installation
 
 1. Drop `Matchbook-<version>.jar` into `plugins/MBedwars/add-ons/`. **Not** `plugins/`. Matchbook is an MBedwars add-on and lives in MBedwars' add-on folder.
@@ -80,8 +68,6 @@ Java 21 is required (Paper 1.21 already needs it). The MySQL driver and connecti
 To change anything afterwards, edit `config.yml` (see [Configuration](#configuration)) and run `/mb reload`. Everything takes effect on reload (including switching storage backends) except `mode.hub`, which needs a restart.
 
 **Upgrading:** replace the jar and restart. Your `config.yml` is merged with the new version's template automatically, so your settings and comments are kept and any new keys are filled in with defaults.
-
----
 
 ## Commands
 
@@ -103,8 +89,6 @@ All commands use `/matchbook` or the alias `/mb`. `matches`, `all`, `view`, `tim
 | `/mb test` | `mb.command.test` | Run a storage health check. |
 
 Match codes tab-complete for `/mb view` and `/mb export` (including after a comma in a multi-match export), and `/mb timezone` tab-completes the friendly zone names.
-
----
 
 ## Permissions
 
@@ -140,8 +124,6 @@ These are kept for backwards compatibility with older permission setups:
 - `matchbook.admin`: equivalent to `mb.command.admin`
 - `matchbook.matches`: equivalent to `mb.command.matches`
 - `matchbook.migrate`: equivalent to `mb.command.migrate`
-
----
 
 ## In-Game GUI
 
@@ -188,8 +170,6 @@ These are kept for backwards compatibility with older permission setups:
 | Spyglass | Spectator joined |
 | Ender eye | Spectator left |
 
----
-
 ## CSV Export
 
 Running `/mb export <matchcode>` creates two files in `plugins/MBedwars/add-ons/Matchbook/exports/`:
@@ -228,8 +208,6 @@ A `PLAYER_DEATH` row is the complete record of one death: the victim (`player_*`
 Matches recorded before 0.7.0 log attribution as a separate `PLAYER_KILL` row (killer in `killer_*`, victim name in `player_name`, kill cause in `cause`) near the victim's `PLAYER_DEATH` row. Those matches export and display exactly as before, and `PLAYER_KILL` can still appear (rarely) in new recordings when a kill couldn't be matched to its death row.
 
 For multi-match exports (`/mb export CODE1,CODE2`), the two files are named after the codes joined with `_` (`CODE1_CODE2.csv` and `CODE1_CODE2_events.csv`); the stats CSV aggregates by player (stats summed; `team` becomes `MIXED` if it varied), and the events CSV includes an extra `match` column at the start and is sorted chronologically across all matches. Cells are escaped and guarded against spreadsheet formula injection (a leading `=`, `+`, `-` or `@` gets a quote prefix).
-
----
 
 ## Configuration
 
@@ -349,8 +327,6 @@ MBedwars remembers a player's arena after a disconnect and can block them from j
 
 `export_upload.enabled` / `export_upload.server` configure an automatic Hastebin upload of exported CSVs. The upload code is currently **switched off at its call sites** (exports are always written locally; the keys are inert), they're kept in the config for when it returns.
 
----
-
 ## MySQL Setup
 
 1. Create a database and user:
@@ -381,13 +357,9 @@ Migrate existing YAML data to MySQL (or back) without losing anything:
 
 Migration runs in the background and only one can run at a time. A record that fails to import is logged and skipped rather than aborting the whole batch, and a dry run never touches the database schema.
 
----
-
 ## PlaceholderAPI
 
 If PlaceholderAPI is installed, Matchbook registers the `%matchbook_matchcode%` placeholder. It returns the current active match code for the player's arena (or their last match code for a short grace period after the match ends, `placeholder.grace_seconds`, so scoreboards don't go blank during transitions). The older spellings `%matchbook_match_code%`, `%matchbook_match_id%` and `%matchbook_matchid%` still work. On a hub-mode server the placeholder returns an empty string, since nothing is being recorded there.
-
----
 
 ## Multi-Server / Proxy Networks
 
@@ -396,8 +368,6 @@ MBedwars has its own network-wide arena awareness (so hub servers behind a proxy
 For a hub server, prefer setting `mode.hub: true` explicitly (see [Hub / Lobby Mode](#hub--lobby-mode)) rather than relying solely on the automatic arena-locality check above, it skips match tracking entirely instead of rejecting arenas one at a time, and makes the server's role unambiguous.
 
 If you run YAML storage per-server, each server's match history stays local to it. Point every server at the same MySQL database (`storage.type: mysql`) if you want one shared, network-wide match history instead, this is required for a hub server in `mode.hub: true` to have anything to read/export. Give each server its own `table_prefix` only if you *want* them kept apart.
-
----
 
 ## Storage Layout (YAML mode)
 
@@ -419,8 +389,6 @@ plugins/MBedwars/add-ons/Matchbook/
 
 Each match file is a self-contained YAML document with the match summary, per-player stats, and the full event log. In MySQL mode the exact same document is stored as text in the `<prefix>matches` table, which is what makes migration in either direction a straight copy. The `users/` folder is used in both modes, it's where `/mb timezone` choices live.
 
----
-
 ## Building from Source
 
 ```bash
@@ -431,8 +399,6 @@ Output: `build/libs/Matchbook-<version>.jar`
 
 Requires Java 21+. The jar bundles HikariCP and the MySQL driver; the plain `jar` task is disabled on purpose (see [How it's built](docs/ARCHITECTURE.md#1-how-its-built)).
 
----
-
 ## Known Limitations
 
 - **`mode.hub` needs a restart.** It decides which event listeners get registered at startup, so `/mb reload` can't change it, everything else in `config.yml` reloads live.
@@ -442,8 +408,6 @@ Requires Java 21+. The jar bundles HikariCP and the MySQL driver; the plain `jar
 - **Tab completion can lag one keystroke behind.** Match-code suggestions come from a cache refreshed in the background (30s), so the first keystroke after a long idle may show nothing; the next one will.
 - **Hastebin upload is disabled.** The `export_upload.*` keys exist but do nothing right now.
 - **`%matchbook_matchcode%` is per-server.** On a hub-mode server it's always empty.
-
----
 
 ## Troubleshooting
 
@@ -459,8 +423,6 @@ Requires Java 21+. The jar bundles HikariCP and the MySQL driver; the plain `jar
 
 Still stuck? Open an issue and include your Paper version, MBedwars version, Matchbook version and the relevant console output.
 
----
-
 ## Contributing
 
 Issues and pull requests are welcome. A few things that help:
@@ -469,20 +431,21 @@ Issues and pull requests are welcome. A few things that help:
 - **Pull requests:** keep them focused, match the surrounding code style, and note in the description what you tested against. See [Architecture & Internals](docs/ARCHITECTURE.md) for how the pieces fit together before changing anything in the match lifecycle (that's the delicate part).
 - **Building:** `./gradlew shadowJar`, Java 21. See [Building from Source](#building-from-source).
 
----
-
-## License
-
-Matchbook is licensed under the [GNU General Public License v3.0](LICENSE). You're free to use, modify and redistribute it, including on commercial servers; if you distribute a modified version, it has to stay open source under the same license.
-
----
-
 ## Support
 
-This plugin is free and open source, built in my spare time. If it saved you some time or you'd like to see it
-keep getting updates, you can buy me a coffee:
+<div align="center">
 
-- [Ko-fi](https://ko-fi.com/bkrbnkr)
+This plugin is free and open source, and I work on it in my spare time.<br>
+If it saved you some time, you can buy me a coffee. No pressure - the code stays free either way.
+
+<a href="https://ko-fi.com/bkrbnkr"><img alt="Support me on Ko-fi" src="https://img.shields.io/badge/Ko--fi-bkrbnkr-FF5E5B?style=for-the-badge&logo=kofi&logoColor=white"></a>
+
+</div>
+
 <!-- more ways to support go here -->
 <!-- - [PayPal](...) -->
 <!-- - [GitHub Sponsors](...) -->
+
+## License
+
+GPL-3.0, see [LICENSE](LICENSE).
